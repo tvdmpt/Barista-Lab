@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Barista Lab</title><link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#06070a"><script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="/telegram.js"></script>
+<body><header><a id="support" href="https://t.me/sightlessshadow" target="_blank" rel="noopener noreferrer"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c6d9ed"/><path d="M6 15.4 25 8l-3.6 16-7-5.3L22 11l-10 6.4z" fill="#111922" stroke="#111922" stroke-linejoin="round"/><path d="M14 20v3l2.2-1.6z" fill="#111922"/></svg><span>По техническим вопросам <bdi>@sightlessshadow</bdi></span></a><nav><button id="recipe" class="active">Рецептура</button><button id="grams">Граммовки</button></nav></header>
+<main><div class="account"><button id="profile" aria-label="Сменить игрока"></button><button id="ranking">♛ Рейтинг</button></div><div id="sync" role="status"></div><div class="row"><span id="drinkName"></span><button id="choose" hidden></button><span id="counter"></span></div><div id="progress"></div>
+<article><section id="stage"><small id="meter"></small><small id="level"></small>
+<canvas id="model" aria-label="Стакан 3D"></canvas><svg id="scene" viewBox="0 0 400 400">
+<defs>
+<linearGradient id="glass"><stop stop-color="#dfdaff" stop-opacity=".68"/><stop offset=".04" stop-color="#9384d7" stop-opacity=".25"/><stop offset=".13" stop-color="#f9faff" stop-opacity=".38"/><stop offset=".26" stop-color="#978fff" stop-opacity=".08"/><stop offset=".68" stop-color="#0d0831" stop-opacity=".26"/><stop offset=".9" stop-color="#bdafff" stop-opacity=".36"/><stop offset=".96" stop-color="#8777cd" stop-opacity=".25"/><stop offset="1" stop-color="white" stop-opacity=".85"/></linearGradient>
+<linearGradient id="juice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cedbea"/></linearGradient>
+<clipPath id="inside"><path d="M108 76H292L267 307Q200 331 133 307Z"/></clipPath>
+</defs>
+<g fill="none" stroke="#bdd6f2"><ellipse cx="200" cy="321" rx="155" ry="38" opacity=".42" stroke-dasharray="3 5"/><ellipse cx="200" cy="321" rx="131" ry="30"/><ellipse cx="200" cy="321" rx="104" ry="21" opacity=".45"/><path d="M44 76V51H69M331 51H356V76M44 292V317H69M331 317H356V292" stroke-width="2"/></g>
+<g id="cup">
+<ellipse cx="200" cy="310" rx="71" ry="15" fill="#a296f0" opacity=".4"/>
+<g clip-path="url(#inside)"><g id="liquid"><rect width="400" height="275" fill="url(#juice)"/><ellipse cx="200" rx="96" ry="13" fill="#ffffff"/></g></g>
+<path d="M102 75Q200 105 298 75L272 311C270 332 130 332 128 311Z" fill="url(#glass)" stroke="#d6ceff" stroke-width="2"/>
+<ellipse cx="200" cy="75" rx="99" ry="17" fill="url(#glass)" stroke="#efeaff" stroke-width="3"/>
+<path d="M122 99L140 283M280 103L269 204" stroke="white" opacity=".55" stroke-width="4" stroke-linecap="round"/>
+<g id="logo" transform="translate(200 213) scale(.43) translate(-430 -536)">
+<path d="M506 451L592 424Q619 415 597 466Q592 477 512 497Z" stroke="#fff1cd" stroke-width="5" fill="none"/>
+<path d="M273 438L361 453Q380 416 424 438Q444 424 470 431L530 347C553 318 596 341 566 383L525 445L551 725Q480 766 358 739L374 550Q282 545 273 438" fill="#229fe1"/>
+<g fill="#fff0cc"><ellipse cx="267" cy="426" rx="6" ry="13" fill="none" stroke="#ffedcd" stroke-width="4" transform="rotate(-23 267 426)"/><circle cx="399" cy="466" r="25"/><circle cx="454" cy="465" r="25"/></g>
+<circle cx="399" cy="468" r="10" fill="#293448"/><circle cx="454" cy="466" r="10" fill="#293448"/>
+<path d="M405 547Q477 564 490 500" stroke="#23334b" stroke-width="5" fill="none"/>
+<g fill="#fff0c9" stroke="#28203c" stroke-width="3" paint-order="stroke" font-family="Arial,sans-serif" font-weight="900" font-size="66" text-anchor="middle" transform="rotate(-3 440 650)"><text x="440" y="654" textLength="305" lengthAdjust="spacingAndGlyphs">ONE AND</text><text x="440" y="720" textLength="270" lengthAdjust="spacingAndGlyphs">DOUBLE</text></g></g></g>
+<g id="spoon"><path d="M105 266Q113 326 200 326T295 266" fill="url(#glass)" stroke="#eee"/><ellipse cx="200" cy="266" rx="95" ry="19" fill="#344457" stroke="white" stroke-width="2"/>
+<ellipse id="heap" cx="200" cy="264" rx="57" ry="13" fill="#ffffff"/>
+<g id="handle"><path d="M185 150L342 81Q361 77 363 95L202 167Z" fill="#b5d1ef" stroke="white"/><path d="M90 148Q99 208 191 183L208 148" fill="#7691ac" stroke="#ddd"/><ellipse cx="149" cy="148" rx="59" ry="21" fill="#435e77" stroke="white" stroke-width="3"/><path id="powder" d="M98 150Q142 96 200 150Q156 177 98 150" fill="#ffffff"/></g>
+<g id="dust" fill="#ffffff"><circle cx="183" cy="165" r="7"/><circle cx="196" cy="178" r="5"/><circle cx="207" cy="156" r="6"/></g></g></svg>
+<div id="notice"></div></section>
+<section id="panel" aria-live="polite"></section></article></main>
+<dialog id="login"><form id="identity"><b>Профиль бариста</b><h2>Как тебя зовут?</h2>
+<label>Имя<input id="player" required maxlength="40" autocomplete="given-name" placeholder="Например, Саша"></label>
+<label>Точка<select id="locationName" required><option disabled value="">Выбери точку</option><option>Верхние Котлы</option><option>ЗИЛ</option><option>Апрелевка</option><option>Площадь Гагарина</option><option>Марьина Роща</option><option>Автозаводская</option><option>Хорошево</option><option>Балтийская</option><option>Реутов</option></select></label>
+<p>Имя, точка и баллы видны всем участникам. Профиль закрепится за этим браузером.</p><div id="claimError" role="alert"></div>
+<button class="primary">Начать тренировку</button><button type="button" class="restart" id="switchPlayer">Сменить игрока</button><button type="button" class="restart" id="cancelLogin">Отмена</button></form></dialog>
+<dialog id="leaders" aria-labelledby="leaderTitle">
+<div class="boardTop"><svg width="36" height="32" viewBox="0 0 40 36" fill="#e1edff"><path d="M2 9l10 6 8-13 8 13 10-6-5 18H7zm6 20h24v3H8z"/></svg>
+<div class="tabs"><button class="active" id="everyone">Все точки</button><button id="myPoint">Моя точка</button></div>
+<button id="hideBoard" aria-label="Закрыть">×</button></div>
+<div class="hero"><h2 id="leaderTitle">Рейтинг</h2>
+<svg class="trophy" viewBox="0 0 300 230" aria-hidden="true">
+<defs><linearGradient id="crystal"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".09" stop-color="#98b9ea" stop-opacity=".12"/><stop offset=".18" stop-color="#fff" stop-opacity=".52"/><stop offset=".32" stop-color="#b3d2ff" stop-opacity=".08"/><stop offset=".72" stop-color="#b0d1ff" stop-opacity=".19"/><stop offset=".91" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#516485" stop-opacity=".12"/></linearGradient></defs>
+<g transform="rotate(13 150 115)" stroke="#d4e6ff" stroke-opacity=".7" fill="url(#crystal)">
+<path d="M78 54Q19 37 40 90Q58 135 118 130M222 54Q281 37 260 90Q242 135 182 130" fill="none" stroke="url(#crystal)" stroke-width="12"/>
+<path d="M70 31Q150 20 230 31Q214 130 165 147L162 176L199 191H101L138 176L135 147Q86 130 70 31Z"/>
+<ellipse cx="150" cy="31" rx="80" ry="9"/><ellipse cx="150" cy="150" rx="22" ry="6"/><path d="M78 190H222V229H78Z"/><path d="M122 69L137 82L150 59L163 82L178 69L169 102H131Z" stroke-width="2"/>
+<path d="M71 30L101 33M140 145L165 148M202 32L225 31" stroke="white" stroke-width="3"/></g></svg>
+<div id="periods"><button class="active">Все время</button><button>Месяц</button><button>Неделя</button><button>Сегодня</button></div></div>
+<div id="summary"></div><div id="podium"></div>
+<div class="headings"><span>#</span><span>Игрок</span><span>Рейтинг</span><span>Динамика</span></div>
+<div id="standings"></div><p>Динамика мест за сегодня · время московское</p><button class="restart" id="reloadBoard">Обновить</button></dialog>
+<script src="/profile.js"></script><script src="/data.js"></script><dialog id="picker"><div class="titlebar"><h2>Граммовки</h2><button id="close" aria-label="Закрыть">×</button></div><div id="list"></div></dialog><script src="/recipes.js"></script><script src="/model.js"></script><script src="/app.js"></script></body></html>

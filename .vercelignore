@@ -1,0 +1,4 @@
+scores.json*
+.env*
+.vercel/
+node_modules/

@@ -1,0 +1,52 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict')
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rating-'))
+fs.cpSync(__dirname+'/api',dir+'/api',{recursive:true})
+fs.copyFileSync(__dirname+'/server.js',dir+'/server.js')
+let server
+async function start(){
+ server=require('node:child_process').spawn(process.execPath,['server.js'],{cwd:dir,env:{PORT:'38431'}})
+ await new Promise((ok,fail)=>{server.stdout.once('data',ok);server.once('error',fail)})
+}
+async function stop(){
+ const exit=new Promise(ok=>server.once('exit',ok))
+ server.kill();await exit
+}
+const url='http://127.0.0.1:38431/api/board'
+const secret='c'.repeat(64),other='d'.repeat(64)
+const claim=(name='Саша',point='ЗИЛ',key=secret)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,point,action:'claim',secret:key})})
+const send=(id,point='ЗИЛ',name='Саша',scores=[1,.5,0],key=secret)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,point,secret:key,id:id.repeat(32),scores})})
+;(async()=>{
+ await start()
+ const race=await Promise.all([claim('Аня   К','Верхние  Котлы'),claim(' аня К ','верхние Котлы',other)])
+ assert.deepEqual(race.map(r=>r.status).sort(),[200,409])
+ assert.equal((await claim()).status,200)
+ assert.equal((await claim(' САША',' зил ',other)).status,409)
+ assert.equal((await claim('Саша','Реутов')).status,200)
+ assert.equal((await send('e','ЗИЛ','Саша',[1,1],other)).status,409)
+ assert.equal((await send('a')).status,200)
+ await send('a');await send('b',' зил ','САША');await send('c','Реутов')
+ assert.equal((await send('d','ЗИЛ','Саша',[55,1])).status,400)
+ await stop();await start()
+ assert.equal((await claim()).status,200)
+ assert.equal((await claim('Саша','ЗИЛ',other)).status,409)
+ const {rows}=await (await fetch(url)).json()
+ assert.equal(rows.length,2)
+ assert(!JSON.stringify(rows).includes('secret'))
+ assert.equal(rows[0].points,3)
+ assert.equal(rows[0].rounds,2)
+ assert.equal(rows[1].points,1.5)
+ const move=(point,key=secret)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Саша',point,from:'ЗИЛ',secret:key,action:'move'})})
+ assert.equal((await move('Несуществующая')).status,400)
+ assert.equal((await move('Реутов')).status,409)
+ assert.equal((await move('Балтийская',other)).status,409)
+ assert.equal((await move('Балтийская')).status,200)
+ assert.equal((await send('e')).status,409)
+ await stop();await start()
+ const after=(await (await fetch(url)).json()).rows
+ const p=after.find(r=>r.point==='Балтийская')
+ assert.equal(after.length,2)
+ assert.equal(p.points,3)
+ assert.equal(Object.values(p.days)[0].points,3)
+ assert.equal((await send('f','Балтийская')).status,200)
+ console.log('Board tests OK')
+})().finally(async()=>{if(server?.exitCode===null&&!server.killed)await stop();fs.rmSync(dir,{recursive:true,force:true})})
